@@ -1,41 +1,81 @@
 # Student Management System
 
-A production-ready, full-stack **Student Management System** built with **Python, Flask, SQLite (development) / PostgreSQL (production), HTML, CSS, JavaScript, and Bootstrap 5**.
+A full-stack **Student Management System** built with **Python, Flask, SQLite (local development) / PostgreSQL (production), HTML, CSS, JavaScript, and Bootstrap 5**.
 
-Protected by session-based **admin authentication**, **CSRF protection**, **parameterized SQL queries**, **versioned database migrations**, and ready for **GitHub + Render** deployment.
+It provides an admin-protected dashboard to add, view, edit, search, filter, sort, and delete student records, with CSRF protection, parameterized SQL queries, versioned database migrations, and automated pytest tests.
+
+- **Live Demo:** [https://student-management-system-bngr.onrender.com](https://student-management-system-bngr.onrender.com)
+- **Health Check:** [https://student-management-system-bngr.onrender.com/health](https://student-management-system-bngr.onrender.com/health)
+- **Source Code:** [https://github.com/chandru1243/student-management-system](https://github.com/chandru1243/student-management-system)
+
+> Note: The live demo is hosted on Render's free tier, so the first visit after inactivity may take 30–60 seconds to wake up. All student pages require an administrator login to protect student data.
+
+---
+
+## Screenshots
+
+### Login Page
+![Admin Login Page](screenshots/login.png)
+
+### Dashboard Overview
+![Dashboard Overview](screenshots/dashboard.png)
+
+### Student Directory (Search, Filter & Sort)
+![Student Directory](screenshots/students-list.png)
+
+### Add Student Form
+![Add Student Form](screenshots/add-student.png)
+
+### Student Profile Details
+![Student Profile Details](screenshots/student-detail.png)
 
 ---
 
 ## Features
 
-- **Authentication & Admin-Only Access**
-  - Password hashing via Werkzeug (`generate_password_hash` / `check_password_hash`).
-  - All dashboard and student CRUD routes require an authenticated `admin` account (`@admin_required`).
-  - Non-admin (`viewer`) accounts receive a clean `403 Forbidden` page.
-  - Session fixation protection (`session.clear()` on login), `HttpOnly` + `SameSite=Lax` cookies, and `Secure` cookies in production.
-  - Safe open-redirect validation on `?next=...` login redirects.
-- **Admin Dashboard**
-  - Total, active, inactive student counts, active percentage rate, and department/course counts.
+All features below are implemented in this repository:
+
+- **Admin Authentication & Access Control**
+  - Session-based login (`/auth/login`) and CSRF-protected `POST`-only logout (`/auth/logout`).
+  - Passwords hashed with Werkzeug (`generate_password_hash` / `check_password_hash`).
+  - Every dashboard and student route requires an authenticated `admin` account (`@admin_required`); non-admin (`viewer`) accounts receive a `403 Forbidden` page.
+  - Session fixation protection (`session.clear()` on login), `HttpOnly` and `SameSite=Lax` cookies, plus `Secure` cookies in production.
+  - Open-redirect protection on `?next=` login redirects.
+- **Dashboard (`/`)**
+  - Total, active, and inactive student counts, active percentage rate, and department/course counts.
   - Recently added students table (latest 5 records).
-  - Department distribution progress bars and year-of-study breakdown.
-- **Full Student CRUD**
-  - Add new students with auto-generated Student ID.
-  - View paginated student directory with clean status badges.
-  - View detailed individual student profiles.
-  - Edit student records with pre-filled forms.
-  - Delete students via a **POST-only, CSRF-protected** confirmation modal.
+  - Department breakdown with progress bars and year-of-study counts.
+- **Student Management (`/students/*`)**
+  - Add new students with automatically generated numeric Student ID.
+  - Paginated student list (10 records per page) with status badges.
+  - Individual student profile view page.
+  - Edit existing student records with pre-filled forms.
+  - Delete students via a Bootstrap confirmation modal (`POST`-only with CSRF token).
 - **Search, Filtering & Sorting**
-  - Case-insensitive search by **name**, **roll number**, or **email**.
+  - Case-insensitive search across **full name**, **roll number**, and **email**.
   - Filter by **department**, **course**, and **status** (`Active` / `Inactive`).
-  - Safe allow-listed sorting (enrollment date, name, roll number, year of study).
-- **Dual Database & Migrations**
-  - **SQLite** for local development and automated testing (`DATABASE_PATH`).
-  - **PostgreSQL** (`psycopg[binary]`) for production hosting on Render (`DATABASE_URL`).
-  - Versioned SQL migration runner tracked via `schema_migrations` (`flask db-upgrade`, `flask db-status`).
-- **Health Check & Security Headers**
-  - Public `GET /health` endpoint checking database connectivity without exposing PII or secrets.
-  - Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `HSTS` in production).
-  - Flask `ProxyFix` enabled behind Render's TLS reverse proxy.
+  - Allow-listed sorting (newest enrolled, oldest enrolled, name A–Z/Z–A, roll number asc/desc, year low–high/high–low).
+- **Validation & Error Handling**
+  - Server-side validation and normalization for all student fields (roll number, full name, email, phone, gender, date of birth, department, course, year 1–6, address, enrollment date, status).
+  - Case-insensitive uniqueness checks for both `roll_number` and `email`.
+  - Custom error pages for `403`, `404`, and `500`, plus graceful database and CSRF error handling.
+- **Database, Migrations & Deployment**
+  - **SQLite** for local development/tests (`DATABASE_PATH`) and **PostgreSQL** (`DATABASE_URL`) for production on Render.
+  - Parameterized SQL queries across all repositories (no string-interpolated user values).
+  - Versioned SQL migration runner tracked in `schema_migrations` (`flask --app run:app db-upgrade` and `db-status`).
+  - Public `GET /health` JSON endpoint reporting database connectivity without exposing student data.
+  - Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `HSTS` in production) and `ProxyFix` for Render's HTTPS proxy.
+  - Responsive Bootstrap 5 interface with collapsible mobile sidebar.
+
+---
+
+## Tech Stack
+
+- **Backend:** Python 3, Flask 3, Flask-WTF, python-dotenv, Werkzeug Security, Gunicorn
+- **Database:** SQLite 3 (local development & tests), PostgreSQL via `psycopg[binary]` (production)
+- **Frontend:** HTML5, CSS3, JavaScript (ES6), Bootstrap 5.3, Bootstrap Icons
+- **Testing:** pytest
+- **Hosting:** GitHub + Render (`render.yaml` Blueprint)
 
 ---
 
@@ -46,59 +86,33 @@ student-management-system/
 ├── run.py                         # WSGI / local entry point (reads HOST and PORT)
 ├── render.yaml                    # Render Blueprint (Web Service + PostgreSQL)
 ├── Procfile                       # Process command for PaaS deployments
-├── seed_demo_data.py              # Optional DEMO student loader (never real data)
-├── requirements.txt               # Production dependencies (includes gunicorn & psycopg)
-├── requirements-dev.txt           # Development & testing dependencies
+├── seed_demo_data.py              # Optional script to insert 8 labeled DEMO students
+├── requirements.txt               # Production dependencies
+├── requirements-dev.txt           # Development & test dependencies
 ├── pytest.ini
-├── .env.example                   # Safe environment variable template
+├── .env.example                   # Environment variable template (no real secrets)
 ├── .gitignore
-├── README.md
-│
-├── instance/                      # Local SQLite DB (gitignored)
-│   └── students.db
-│
+├── screenshots/                   # Project screenshots (fake/demo data only)
 ├── app/
-│   ├── __init__.py                # Flask application factory + ProxyFix + headers
-│   ├── config.py                  # Env-based dev/test/prod config + secret checks
-│   ├── auth.py                    # Session loader, RBAC decorators & admin CLI
-│   ├── database.py                # Dual SQLite/PostgreSQL layer + migration runner
-│   ├── errors.py                  # Custom 403, 404, 500, DB & CSRF handlers
+│   ├── __init__.py                # Flask application factory, ProxyFix & security headers
+│   ├── config.py                  # Dev/test/prod config + production SECRET_KEY check
+│   ├── auth.py                    # Session loader, RBAC decorators & admin CLI commands
+│   ├── database.py                # Dual SQLite/PostgreSQL helper & migration runner
+│   ├── errors.py                  # 403, 404, 500, DB & CSRF error handlers
 │   ├── schema.sql                 # Reference SQLite schema
-│   ├── validators.py              # Server-side validation & academic catalogs
+│   ├── validators.py              # Server-side input validation & course catalog
 │   ├── migrations/
-│   │   ├── sqlite/
-│   │   │   ├── 001_initial_students.sql
-│   │   │   └── 002_create_users.sql
-│   │   └── postgres/
-│   │       ├── 001_initial_students.sql
-│   │       └── 002_create_users.sql
+│   │   ├── sqlite/                # SQLite SQL migrations (001, 002)
+│   │   └── postgres/              # PostgreSQL SQL migrations (001, 002)
 │   ├── repositories/
-│   │   ├── __init__.py
-│   │   ├── student_repository.py  # Parameterized SQL CRUD & analytics queries
-│   │   └── user_repository.py     # Password hashing & user lookup queries
+│   │   ├── student_repository.py  # Parameterized SQL CRUD, search & dashboard stats
+│   │   └── user_repository.py     # Password hashing & user queries
 │   ├── routes/
-│   │   ├── __init__.py
-│   │   ├── auth.py                # /auth/login & POST /auth/logout
-│   │   ├── main.py                # / (admin dashboard) & /health (public)
-│   │   └── students.py            # /students/* (admin-only CRUD & search)
-│   ├── templates/
-│   │   ├── base.html
-│   │   ├── dashboard.html
-│   │   ├── auth/login.html
-│   │   ├── students/
-│   │   │   ├── _form.html
-│   │   │   ├── list.html
-│   │   │   ├── add.html
-│   │   │   ├── edit.html
-│   │   │   └── detail.html
-│   │   └── errors/
-│   │       ├── 403.html
-│   │       ├── 404.html
-│   │       └── 500.html
-│   └── static/
-│       ├── css/style.css
-│       └── js/main.js
-│
+│   │   ├── auth.py                # /auth/login and POST /auth/logout
+│   │   ├── main.py                # / (dashboard) and /health (public health check)
+│   │   └── students.py            # /students/* (admin-only CRUD, search & filters)
+│   ├── templates/                 # Jinja2 HTML templates (base, dashboard, auth, students, errors)
+│   └── static/                    # Custom CSS and JavaScript
 └── tests/
     ├── conftest.py
     ├── test_auth_and_deployment.py
@@ -109,20 +123,26 @@ student-management-system/
 
 ---
 
-## Local Development (Windows PowerShell)
+## Local Setup (Windows PowerShell)
 
-1. **Navigate to the project folder and activate your virtual environment:**
+1. **Clone the repository and open the folder:**
    ```powershell
-   cd C:\student-management-system
+   git clone https://github.com/chandru1243/student-management-system.git
+   cd student-management-system
+   ```
+
+2. **Create and activate a virtual environment:**
+   ```powershell
+   python -m venv .venv
    .\.venv\Scripts\Activate.ps1
    ```
 
-2. **Install dependencies:**
+3. **Install dependencies:**
    ```powershell
    pip install -r requirements-dev.txt
    ```
 
-3. **Create your local `.env` file (never commit it):**
+4. *(Optional)* **Create a local `.env` file (never commit it):**
    ```powershell
    Copy-Item .env.example .env
    ```
@@ -131,123 +151,54 @@ student-management-system/
    python -c "import secrets; print(secrets.token_hex(32))"
    ```
 
-4. **Apply database migrations and check status:**
+5. **Run database migrations:**
    ```powershell
    flask --app run:app db-upgrade
-   flask --app run:app db-status
    ```
 
-5. **Create your local admin account:**
+6. **Create your local admin account:**
    ```powershell
    flask --app run:app create-admin
    ```
 
-6. *(Optional)* **Load clearly labeled demo student records:**
+7. *(Optional)* **Load 8 clearly labeled demo student records:**
    ```powershell
    python seed_demo_data.py
    ```
-   Inserts 8 sample records with `DEMO-*` roll numbers and `@demo.example.edu` emails. Safe to re-run.
+   All demo records use `DEMO-*` roll numbers and `@demo.example.edu` emails.
 
-7. **Run the app:**
+8. **Start the server:**
    ```powershell
    python run.py
    ```
-   Open `http://127.0.0.1:5000` and sign in with the admin account you created.
+   Open `http://127.0.0.1:5000` and sign in with your admin account.
 
 ---
 
-## Running Automated Tests
+## Running Tests
 
-Tests use an isolated temporary SQLite database and never touch your real `instance/students.db`:
+Automated tests run against an isolated temporary SQLite database and never modify `instance/students.db`:
 
 ```powershell
-pytest -v
+python -m pytest -v
 ```
 
----
-
-## Deploying to the Internet with GitHub & Render
-
-> **Important Security Notice:** Never commit `.env`, `instance/`, `*.db`, real student information, or passwords to GitHub. Render will generate `SECRET_KEY` and `DATABASE_URL` securely, and you will enter your admin credentials directly inside the Render Dashboard.
-
-### Step 1 — Push Code Safely to GitHub
-
-1. Initialize Git inside `C:\student-management-system`:
-   ```powershell
-   cd C:\student-management-system
-   git init
-   git branch -M main
-   ```
-
-2. Verify no secrets or database files are staged:
-   ```powershell
-   git status
-   ```
-   Confirm `.env`, `.venv/`, and `instance/students.db` do **not** appear in the output.
-
-3. Commit your code:
-   ```powershell
-   git add .
-   git commit -m "Prepare Student Management System for Render deployment"
-   ```
-
-4. Create a **new empty repository** on GitHub (recommend **Private** while testing, or Public for portfolio with no real data), then push:
-   ```powershell
-   git remote add origin https://github.com/<your-username>/<your-repo-name>.git
-   git push -u origin main
-   ```
-
-### Step 2 — Deploy with Render Blueprint (`render.yaml`)
-
-1. Sign in to [Render](https://dashboard.render.com/) using your GitHub account.
-2. Click **New +** → **Blueprint**.
-3. Select your GitHub repository containing `render.yaml`.
-4. Render automatically detects:
-   - **PostgreSQL database:** `student-management-db`
-   - **Web service:** `student-management-system`
-   - **Build command:** `pip install -r requirements.txt`
-   - **Start command:** runs `flask --app run:app db-upgrade`, `flask --app run:app bootstrap-admin`, and starts **Gunicorn** bound to `0.0.0.0:$PORT`.
-   - **Health check path:** `/health`
-   - **Auto-generated secret:** `SECRET_KEY`
-   - **Linked database URL:** `DATABASE_URL`
-5. When prompted for the unsynced environment variables (`sync: false`), enter:
-   - `ADMIN_USERNAME` — your chosen admin username (e.g., `sms_admin`)
-   - `ADMIN_EMAIL` — your real admin email address
-   - `ADMIN_PASSWORD` — a strong password (minimum 12+ characters recommended)
-6. Click **Apply** and wait for the build and deploy logs to show **Live**.
-
-### Step 3 — Verify After Deployment
-
-1. Visit `https://<your-app>.onrender.com/health` — confirm it returns:
-   ```json
-   {
-     "database": "connected",
-     "engine": "postgresql",
-     "status": "ok"
-   }
-   ```
-2. Visit `https://<your-app>.onrender.com/` — confirm you are redirected to `/auth/login`.
-3. Sign in with the `ADMIN_USERNAME` / `ADMIN_PASSWORD` you entered on Render.
-4. *(Recommended)* After confirming login works, you may remove `ADMIN_PASSWORD` from Render's Environment tab (the hashed password is already stored safely in PostgreSQL!).
-5. Add a test student (use fake demo data first), refresh, edit, search, and delete to verify PostgreSQL persistence end-to-end.
-
-### Alternative: Manual Render Setup (without Blueprint)
-
-If you prefer creating services manually:
-1. Create a **PostgreSQL** database on Render and copy its **Internal Database URL**.
-2. Create a **Web Service** connected to your GitHub repo:
-   - **Runtime:** Python 3
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `flask --app run:app db-upgrade && flask --app run:app bootstrap-admin && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60 run:app`
-   - **Health Check Path:** `/health`
-3. Set environment variables: `FLASK_ENV=production`, `PYTHON_VERSION=3.12.10`, `SECRET_KEY` (strong random value), `DATABASE_URL` (Internal Database URL), `AUTO_MIGRATE=false`, `SESSION_COOKIE_SECURE=true`, plus `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
+Test coverage (`26` tests) includes input validation, database schema and migrations, CRUD operations, case-insensitive duplicate checks, search/filter/sort safety, authentication and RBAC (`302` / `403` / `405`), CSRF enforcement, open-redirect protection, `/health`, and production configuration checks.
 
 ---
 
-## Technology Stack
+## Deployment on Render
 
-- **Backend:** Python 3, Flask 3, Flask-WTF, Werkzeug Security, Gunicorn
-- **Database:** SQLite 3 (dev/tests) & PostgreSQL via `psycopg[binary]` (production)
-- **Frontend:** HTML5, CSS3, JavaScript (ES6), Bootstrap 5.3, Bootstrap Icons
-- **Testing:** pytest
-- **Hosting:** GitHub + Render
+This repository includes [render.yaml](render.yaml) for Render Blueprint deployment:
+
+- Creates a Python **Web Service** (`student-management-system`) and a managed **PostgreSQL** database (`student-management-db`).
+- Runs `flask --app run:app db-upgrade` and `flask --app run:app bootstrap-admin` before launching **Gunicorn** bound to `0.0.0.0:$PORT`.
+- Sets `FLASK_ENV=production`, `AUTO_MIGRATE=false`, `SESSION_COOKIE_SECURE=true`, auto-generates `SECRET_KEY`, and links `DATABASE_URL` automatically.
+- Uses `/health` as the health-check path.
+- Prompts you in the Render Dashboard for `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (`sync: false`, never stored in Git).
+
+---
+
+## Acknowledgment
+
+This project was developed with **AI tool assistance** for architecture guidance, code generation, testing, and documentation, and was verified locally and on Render using fake/demo student data.
