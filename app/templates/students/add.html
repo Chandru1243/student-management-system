@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Add Student{% endblock %}
+{% block page_title %}Add New Student{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="mb-3">
+  <ol class="breadcrumb small mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('students.list_students') }}">Students</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Add Student</li>
+  </ol>
+</nav>
+
+<section class="card panel-card form-card" aria-labelledby="add-student-heading">
+  <div class="card-header bg-white border-bottom py-3">
+    <h2 class="h5 fw-semibold mb-1" id="add-student-heading">Student Registration Form</h2>
+    <p class="text-muted small mb-0">Fields marked with <span class="text-danger">*</span> are required. Student ID is generated automatically.</p>
+  </div>
+  <div class="card-body p-4">
+    <form method="post" action="{{ url_for('students.add_student') }}" class="student-form" novalidate aria-labelledby="add-student-heading">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      {% include "students/_form.html" %}
+
+      <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+        <a href="{{ url_for('students.list_students') }}" class="btn btn-light border px-4">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
+          Save Student
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="mb-3">
+  <ol class="breadcrumb small mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('students.list_students') }}">Students</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ student.full_name }}</li>
+  </ol>
+</nav>
+
+<!-- Profile Header -->
+<section class="card panel-card mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="avatar-lg" aria-hidden="true">{{ student.full_name[0]|upper }}</div>
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h2 class="h4 fw-bold mb-0">{{ student.full_name }}</h2>
+            {% if student.status == 'Active' %}
+              <span class="badge status-badge status-active">Active</span>
+            {% else %}
+              <span class="badge status-badge status-inactive">Inactive</span>
+            {% endif %}
+          </div>
+          <div class="d-flex flex-wrap gap-3 text-muted small">
+            <span><i class="bi bi-hash me-1" aria-hidden="true"></i>Student ID: <strong>#{{ student.id }}</strong></span>
+            <span><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Roll No: <strong>{{ student.roll_number }}</strong></span>
+            <span><i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Enrolled: <strong>{{ student.enrollment_date }}</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('students.list_students') }}" class="btn btn-light border">
+          <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back
+        </a>
+        <a href="{{ url_for('students.edit_student', student_id=student.id) }}" class="btn btn-primary">
+          <i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Edit Student
+        </a>
+        <button
+          type="button"
+          class="btn btn-outline-danger"
+          data-bs-toggle="modal"
+          data-bs-target="#deleteStudentModal"
+          data-delete-url="{{ url_for('students.delete_student', student_id=student.id) }}"
+          data-student-name="{{ student.full_name }}"
+          data-student-meta="Roll No: {{ student.roll_number }} &bull; {{ student.department }}"
+        >
+          <i class="bi bi-trash3 me-1" aria-hidden="true"></i> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Detail Cards -->
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <section class="card panel-card h-100" aria-labelledby="personal-info-heading">
+      <div class="card-header bg-white border-bottom py-3">
+        <h3 class="h6 fw-semibold mb-0" id="personal-info-heading">
+          <i class="bi bi-person-lines-fill text-primary me-2" aria-hidden="true"></i>
+          Personal Information
+        </h3>
+      </div>
+      <div class="card-body">
+        <dl class="detail-list mb-0">
+          <div class="detail-row">
+            <dt>Full Name</dt>
+            <dd>{{ student.full_name }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Email Address</dt>
+            <dd><a href="mailto:{{ student.email }}" class="text-decoration-none">{{ student.email }}</a></dd>
+          </div>
+          <div class="detail-row">
+            <dt>Phone Number</dt>
+            <dd>{{ student.phone }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Gender</dt>
+            <dd>{{ student.gender }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Date of Birth</dt>
+            <dd>{{ student.date_of_birth }}</dd>
+          </div>
+          <div class="detail-row border-bottom-0 pb-0">
+            <dt>Address</dt>
+            <dd>{{ student.address }}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <section class="card panel-card h-100" aria-labelledby="academic-info-heading">
+      <div class="card-header bg-white border-bottom py-3">
+        <h3 class="h6 fw-semibold mb-0" id="academic-info-heading">
+          <i class="bi bi-mortarboard-fill text-primary me-2" aria-hidden="true"></i>
+          Academic &amp; System Details
+        </h3>
+      </div>
+      <div class="card-body">
+        <dl class="detail-list mb-0">
+          <div class="detail-row">
+            <dt>Roll Number</dt>
+            <dd><span class="roll-pill">{{ student.roll_number }}</span></dd>
+          </div>
+          <div class="detail-row">
+            <dt>Department</dt>
+            <dd>{{ student.department }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Course</dt>
+            <dd>{{ student.course }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Year of Study</dt>
+            <dd>Year {{ student.year_of_study }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Enrollment Date</dt>
+            <dd>{{ student.enrollment_date }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Created At</dt>
+            <dd class="text-muted small">{{ student.created_at }}</dd>
+          </div>
+          <div class="detail-row border-bottom-0 pb-0">
+            <dt>Last Updated</dt>
+            <dd class="text-muted small">{{ student.updated_at }}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

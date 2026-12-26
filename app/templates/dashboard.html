@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <p class="text-muted mb-0">Monitor student enrollment, status distribution, and recent records at a glance.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('students.list_students') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-people me-1" aria-hidden="true"></i>
+      View All Students
+    </a>
+    <a href="{{ url_for('students.add_student') }}" class="btn btn-primary">
+      <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+      Register Student
+    </a>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<section class="row g-3 g-lg-4 mb-4" aria-label="Student summary statistics">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <article class="card stat-card stat-primary h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start justify-content-between gap-3">
+          <div>
+            <p class="stat-label">Total Students</p>
+            <h2 class="stat-value mb-1">{{ stats.total_students }}</h2>
+            <span class="stat-hint">{{ stats.course_count }} active course{{ '' if stats.course_count == 1 else 's' }}</span>
+          </div>
+          <div class="stat-icon" aria-hidden="true">
+            <i class="bi bi-people-fill"></i>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <article class="card stat-card stat-success h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start justify-content-between gap-3">
+          <div>
+            <p class="stat-label">Active Students</p>
+            <h2 class="stat-value mb-1">{{ stats.active_students }}</h2>
+            <span class="stat-hint">{{ stats.active_rate }}% of total</span>
+          </div>
+          <div class="stat-icon" aria-hidden="true">
+            <i class="bi bi-person-check-fill"></i>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <article class="card stat-card stat-warning h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start justify-content-between gap-3">
+          <div>
+            <p class="stat-label">Inactive Students</p>
+            <h2 class="stat-value mb-1">{{ stats.inactive_students }}</h2>
+            <span class="stat-hint">Paused or alumni records</span>
+          </div>
+          <div class="stat-icon" aria-hidden="true">
+            <i class="bi bi-person-dash-fill"></i>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <article class="card stat-card stat-info h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start justify-content-between gap-3">
+          <div>
+            <p class="stat-label">Departments</p>
+            <h2 class="stat-value mb-1">{{ stats.department_count }}</h2>
+            <span class="stat-hint">Across enrolled students</span>
+          </div>
+          <div class="stat-icon" aria-hidden="true">
+            <i class="bi bi-building"></i>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="row g-4">
+  <!-- Recently Added Students -->
+  <div class="col-12 col-xl-8">
+    <section class="card panel-card h-100" aria-labelledby="recent-students-heading">
+      <div class="card-header bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+        <div>
+          <h2 class="h6 fw-semibold mb-0" id="recent-students-heading">Recently Added Students</h2>
+          <small class="text-muted">Latest 5 student records registered in the database</small>
+        </div>
+        <a href="{{ url_for('students.list_students') }}" class="btn btn-sm btn-outline-primary">
+          Manage All <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      {% if stats.recent_students %}
+        <div tabindex="0" role="region" aria-labelledby="recent-students-heading" class="table-responsive table-wrapper">
+          <table class="table table-hover align-middle mb-0 modern-table">
+            <thead>
+              <tr>
+                <th scope="col">Student</th>
+                <th scope="col">Roll No.</th>
+                <th scope="col">Department</th>
+                <th scope="col">Course</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for student in stats.recent_students %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar-circle" aria-hidden="true">{{ student.full_name[0]|upper }}</span>
+                      <div>
+                        <a href="{{ url_for('students.student_detail', student_id=student.id) }}" class="fw-semibold text-decoration-none text-dark student-name-link">
+                          {{ student.full_name }}
+                        </a>
+                        <div class="small text-muted">{{ student.email }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="roll-pill">{{ student.roll_number }}</span></td>
+                  <td>{{ student.department }}</td>
+                  <td>{{ student.course }}</td>
+                  <td>
+                    {% if student.status == 'Active' %}
+                      <span class="badge status-badge status-active">Active</span>
+                    {% else %}
+                      <span class="badge status-badge status-inactive">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <a
+                      href="{{ url_for('students.student_detail', student_id=student.id) }}"
+                      class="btn btn-sm btn-light border"
+                      aria-label="View details for {{ student.full_name }}"
+                    >
+                      View
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body empty-state text-center py-5">
+          <div class="empty-icon mx-auto mb-3" aria-hidden="true">
+            <i class="bi bi-people"></i>
+          </div>
+          <h3 class="h6 fw-semibold">No students registered yet</h3>
+          <p class="text-muted small mb-3">
+            Start by adding your first student record or load the optional demo dataset from the terminal.
+          </p>
+          <a href="{{ url_for('students.add_student') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add First Student
+          </a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Breakdown Panels -->
+  <div class="col-12 col-xl-4 d-flex flex-column gap-4">
+    <section class="card panel-card" aria-labelledby="department-stats-heading">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h6 fw-semibold mb-0" id="department-stats-heading">Students by Department</h2>
+      </div>
+      <div class="card-body">
+        {% if stats.department_breakdown %}
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-3">
+            {% for row in stats.department_breakdown %}
+              {% set pct = (row.count / stats.total_students * 100) if stats.total_students else 0 %}
+              <li>
+                <div class="d-flex justify-content-between align-items-center small mb-1">
+                  <a
+                    href="{{ url_for('students.list_students', department=row.department) }}"
+                    class="fw-medium text-dark text-decoration-none"
+                  >
+                    {{ row.department }}
+                  </a>
+                  <span class="text-muted">{{ row.count }} ({{ "%.0f"|format(pct) }}%)</span>
+                </div>
+                <div class="progress breakdown-progress" role="progressbar" aria-label="{{ row.department }} share" aria-valuenow="{{ "%.0f"|format(pct) }}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar" style="width: {{ "%.1f"|format(pct) }}%"></div>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">Department statistics will appear once students are added.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card panel-card" aria-labelledby="year-stats-heading">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h6 fw-semibold mb-0" id="year-stats-heading">Distribution by Year of Study</h2>
+      </div>
+      <div class="card-body">
+        {% if stats.year_breakdown %}
+          <div class="row g-2">
+            {% for row in stats.year_breakdown %}
+              <div class="col-6">
+                <div class="year-chip">
+                  <span class="text-muted small">Year {{ row.year_of_study }}</span>
+                  <strong class="fs-5">{{ row.count }}</strong>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">Year distribution will appear once students are added.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found (404){% endblock %}
+{% block page_title %}404 &mdash; Not Found{% endblock %}
+
+{% block content %}
+<div class="card panel-card error-card mx-auto text-center my-4">
+  <div class="card-body p-5">
+    <div class="error-code text-primary">404</div>
+    <h2 class="h4 fw-bold mb-2">Page or Student Not Found</h2>
+    <p class="text-muted mb-4">
+      The page or student record you requested does not exist or may have been deleted.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">
+        <i class="bi bi-house-door me-1" aria-hidden="true"></i> Back to Dashboard
+      </a>
+      <a href="{{ url_for('students.list_students') }}" class="btn btn-light border">
+        View All Students
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

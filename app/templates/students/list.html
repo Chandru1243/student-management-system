@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}All Students{% endblock %}
+{% block page_title %}Student Directory{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <p class="text-muted mb-0">
+      Showing <strong>{{ students|length }}</strong> of <strong>{{ pagination.total }}</strong>
+      student{{ '' if pagination.total == 1 else 's' }}
+      {% if has_active_filters %}matching your filters{% endif %}.
+    </p>
+  </div>
+  <a href="{{ url_for('students.add_student') }}" class="btn btn-primary">
+    <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+    Add New Student
+  </a>
+</div>
+
+<!-- Search & Filter Card -->
+<section class="card panel-card mb-4" aria-label="Search and filter students">
+  <div class="card-body">
+    <search>
+      <form method="get" action="{{ url_for('students.list_students') }}" class="row g-3 align-items-end">
+        <div class="col-12 col-lg-4">
+          <label for="q" class="form-label small fw-medium mb-1">Search</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0 text-muted">
+              <i class="bi bi-search" aria-hidden="true"></i>
+            </span>
+            <input
+              type="search"
+              id="q"
+              name="q"
+              class="form-control border-start-0"
+              placeholder="Name, roll number, or email"
+              value="{{ search }}"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            >
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-2">
+          <label for="filter-department" class="form-label small fw-medium mb-1">Department</label>
+          <select id="filter-department" name="department" class="form-select">
+            <option value="">All Departments</option>
+            {% for dept in departments %}
+              <option value="{{ dept }}" {% if selected_department == dept %}selected{% endif %}>{{ dept }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-2">
+          <label for="filter-course" class="form-label small fw-medium mb-1">Course</label>
+          <select id="filter-course" name="course" class="form-select">
+            <option value="">All Courses</option>
+            {% for c in courses %}
+              <option value="{{ c }}" {% if selected_course == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <label for="filter-status" class="form-label small fw-medium mb-1">Status</label>
+          <select id="filter-status" name="status" class="form-select">
+            <option value="">All Statuses</option>
+            {% for s in statuses %}
+              <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <label for="sort-by" class="form-label small fw-medium mb-1">Sort By</label>
+          <select id="sort-by" name="sort" class="form-select">
+            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Enrolled</option>
+            <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Oldest Enrolled</option>
+            <option value="name_asc" {% if selected_sort == 'name_asc' %}selected{% endif %}>Name (A–Z)</option>
+            <option value="name_desc" {% if selected_sort == 'name_desc' %}selected{% endif %}>Name (Z–A)</option>
+            <option value="roll_asc" {% if selected_sort == 'roll_asc' %}selected{% endif %}>Roll No. (Asc)</option>
+            <option value="roll_desc" {% if selected_sort == 'roll_desc' %}selected{% endif %}>Roll No. (Desc)</option>
+            <option value="year_asc" {% if selected_sort == 'year_asc' %}selected{% endif %}>Year (Low–High)</option>
+            <option value="year_desc" {% if selected_sort == 'year_desc' %}selected{% endif %}>Year (High–Low)</option>
+          </select>
+        </div>
+
+        <div class="col-12 d-flex flex-wrap gap-2 justify-content-end pt-1">
+          {% if has_active_filters or selected_sort != 'newest' %}
+            <a href="{{ url_for('students.list_students') }}" class="btn btn-light border btn-sm px-3">
+              <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+              Clear Filters
+            </a>
+          {% endif %}
+          <button type="submit" class="btn btn-primary btn-sm px-4">
+            <i class="bi bi-funnel me-1" aria-hidden="true"></i>
+            Apply Filters
+          </button>
+        </div>
+      </form>
+    </search>
+  </div>
+</section>
+
+<!-- Student Table -->
+<section class="card panel-card" aria-labelledby="student-directory-heading">
+  <h2 class="visually-hidden" id="student-directory-heading">Student records table</h2>
+
+  {% if students %}
+    <div tabindex="0" role="region" aria-labelledby="student-directory-heading" class="table-responsive table-wrapper">
+      <table class="table table-hover align-middle mb-0 modern-table">
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Roll No.</th>
+            <th scope="col">Student</th>
+            <th scope="col">Department / Course</th>
+            <th scope="col">Year</th>
+            <th scope="col">Enrolled</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+            <tr>
+              <td class="text-muted small">#{{ student.id }}</td>
+              <td><span class="roll-pill">{{ student.roll_number }}</span></td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="avatar-circle" aria-hidden="true">{{ student.full_name[0]|upper }}</span>
+                  <div>
+                    <a href="{{ url_for('students.student_detail', student_id=student.id) }}" class="fw-semibold text-decoration-none text-dark student-name-link">
+                      {{ student.full_name }}
+                    </a>
+                    <div class="small text-muted">{{ student.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="fw-medium">{{ student.department }}</div>
+                <div class="small text-muted">{{ student.course }}</div>
+              </td>
+              <td>Year {{ student.year_of_study }}</td>
+              <td class="text-nowrap small text-muted">{{ student.enrollment_date }}</td>
+              <td>
+                {% if student.status == 'Active' %}
+                  <span class="badge status-badge status-active">Active</span>
+                {% else %}
+                  <span class="badge status-badge status-inactive">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Actions for {{ student.full_name }}">
+                  <a
+                    href="{{ url_for('students.student_detail', student_id=student.id) }}"
+                    class="btn btn-light border"
+                    title="View details"
+                    aria-label="View {{ student.full_name }}"
+                  >
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                  </a>
+                  <a
+                    href="{{ url_for('students.edit_student', student_id=student.id) }}"
+                    class="btn btn-light border"
+                    title="Edit student"
+                    aria-label="Edit {{ student.full_name }}"
+                  >
+                    <i class="bi bi-pencil-square text-primary" aria-hidden="true"></i>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-light border"
+                    title="Delete student"
+                    aria-label="Delete {{ student.full_name }}"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteStudentModal"
+                    data-delete-url="{{ url_for('students.delete_student', student_id=student.id) }}"
+                    data-student-name="{{ student.full_name }}"
+                    data-student-meta="Roll No: {{ student.roll_number }} &bull; {{ student.department }}"
+                  >
+                    <i class="bi bi-trash3 text-danger" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pagination.total_pages > 1 %}
+      <div class="card-footer bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+        <span class="small text-muted">
+          Page {{ pagination.page }} of {{ pagination.total_pages }}
+        </span>
+        <nav aria-label="Student list pagination">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+              <a
+                class="page-link"
+                href="{{ url_for('students.list_students', q=search, department=selected_department, course=selected_course, status=selected_status, sort=selected_sort, page=pagination.page - 1) }}"
+              >
+                Previous
+              </a>
+            </li>
+            {% for p in range(1, pagination.total_pages + 1) %}
+              <li class="page-item {% if p == pagination.page %}active{% endif %}" {% if p == pagination.page %}aria-current="page"{% endif %}>
+                <a
+                  class="page-link"
+                  href="{{ url_for('students.list_students', q=search, department=selected_department, course=selected_course, status=selected_status, sort=selected_sort, page=p) }}"
+                >
+                  {{ p }}
+                </a>
+              </li>
+            {% endfor %}
+            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+              <a
+                class="page-link"
+                href="{{ url_for('students.list_students', q=search, department=selected_department, course=selected_course, status=selected_status, sort=selected_sort, page=pagination.page + 1) }}"
+              >
+                Next
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="card-body empty-state text-center py-5">
+      <div class="empty-icon mx-auto mb-3" aria-hidden="true">
+        <i class="bi bi-search"></i>
+      </div>
+      {% if has_active_filters %}
+        <h3 class="h6 fw-semibold">No matching students found</h3>
+        <p class="text-muted small mb-3">
+          Try adjusting your search keywords or clearing your department, course, and status filters.
+        </p>
+        <a href="{{ url_for('students.list_students') }}" class="btn btn-outline-secondary btn-sm">
+          Clear All Filters
+        </a>
+      {% else %}
+        <h3 class="h6 fw-semibold">Your student directory is empty</h3>
+        <p class="text-muted small mb-3">
+          Add your first student record to start managing profiles and viewing dashboard analytics.
+        </p>
+        <a href="{{ url_for('students.add_student') }}" class="btn btn-primary btn-sm">
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add First Student
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

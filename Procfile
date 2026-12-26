@@ -1,0 +1,1 @@
+web: flask --app run:app db-upgrade && flask --app run:app bootstrap-admin && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60 run:app

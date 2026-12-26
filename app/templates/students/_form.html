@@ -1,0 +1,318 @@
+<div class="row g-3">
+  <!-- Roll Number -->
+  <div class="col-12 col-md-4">
+    <label for="roll_number" class="form-label fw-medium">
+      Roll Number <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <span id="roll_number-hint" class="form-hint">Unique ID, e.g. CS-2026-001</span>
+    <input
+      type="text"
+      id="roll_number"
+      name="roll_number"
+      class="form-control {{ 'is-invalid' if errors.get('roll_number') else '' }}"
+      value="{{ student.get('roll_number', '') }}"
+      maxlength="30"
+      pattern="[A-Za-z0-9][A-Za-z0-9/_-]{1,29}"
+      required
+      autocorrect="off"
+      autocapitalize="characters"
+      spellcheck="false"
+      aria-describedby="roll_number-hint{% if errors.get('roll_number') %} roll_number-error{% endif %}"
+      {% if errors.get('roll_number') %}aria-invalid="true"{% endif %}
+      data-error="roll_number-error"
+      placeholder="e.g. CS-2026-001"
+    >
+    <div id="roll_number-error" class="invalid-feedback">
+      {{ errors.get('roll_number', 'Enter a valid roll number (2–30 letters, numbers, -, _, /).') }}
+    </div>
+  </div>
+
+  <!-- Full Name -->
+  <div class="col-12 col-md-8">
+    <label for="full_name" class="form-label fw-medium">
+      Full Name <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <span id="full_name-hint" class="form-hint">Enter the student's full legal name</span>
+    <input
+      type="text"
+      id="full_name"
+      name="full_name"
+      class="form-control {{ 'is-invalid' if errors.get('full_name') else '' }}"
+      value="{{ student.get('full_name', '') }}"
+      minlength="2"
+      maxlength="100"
+      required
+      autocomplete="name"
+      aria-describedby="full_name-hint{% if errors.get('full_name') %} full_name-error{% endif %}"
+      {% if errors.get('full_name') %}aria-invalid="true"{% endif %}
+      data-error="full_name-error"
+      placeholder="e.g. Aarav Sharma"
+    >
+    <div id="full_name-error" class="invalid-feedback">
+      {{ errors.get('full_name', 'Full name must be between 2 and 100 characters.') }}
+    </div>
+  </div>
+
+  <!-- Email -->
+  <div class="col-12 col-md-6">
+    <label for="email" class="form-label fw-medium">
+      Email Address <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <span id="email-hint" class="form-hint">Must be unique (e.g. student@university.edu)</span>
+    <input
+      type="email"
+      id="email"
+      name="email"
+      class="form-control {{ 'is-invalid' if errors.get('email') else '' }}"
+      value="{{ student.get('email', '') }}"
+      maxlength="120"
+      required
+      autocomplete="email"
+      autocorrect="off"
+      autocapitalize="none"
+      spellcheck="false"
+      aria-describedby="email-hint{% if errors.get('email') %} email-error{% endif %}"
+      {% if errors.get('email') %}aria-invalid="true"{% endif %}
+      data-error="email-error"
+      placeholder="student@example.edu"
+    >
+    <div id="email-error" class="invalid-feedback">
+      {{ errors.get('email', 'Please enter a valid email address.') }}
+    </div>
+  </div>
+
+  <!-- Phone -->
+  <div class="col-12 col-md-6">
+    <label for="phone" class="form-label fw-medium">
+      Phone Number <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <span id="phone-hint" class="form-hint">7–15 digits, optional + country code</span>
+    <input
+      type="tel"
+      id="phone"
+      name="phone"
+      class="form-control {{ 'is-invalid' if errors.get('phone') else '' }}"
+      value="{{ student.get('phone', '') }}"
+      maxlength="20"
+      required
+      autocomplete="tel"
+      inputmode="tel"
+      aria-describedby="phone-hint{% if errors.get('phone') %} phone-error{% endif %}"
+      {% if errors.get('phone') %}aria-invalid="true"{% endif %}
+      data-error="phone-error"
+      placeholder="+91 9876543210"
+    >
+    <div id="phone-error" class="invalid-feedback">
+      {{ errors.get('phone', 'Please enter a valid phone number (7–15 digits).') }}
+    </div>
+  </div>
+
+  <!-- Gender -->
+  <div class="col-12 col-md-4">
+    <label for="gender" class="form-label fw-medium">
+      Gender <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <select
+      id="gender"
+      name="gender"
+      class="form-select {{ 'is-invalid' if errors.get('gender') else '' }}"
+      required
+      {% if errors.get('gender') %}aria-invalid="true" aria-describedby="gender-error"{% endif %}
+      data-error="gender-error"
+    >
+      <option value="">Select gender</option>
+      {% for option in genders %}
+        <option value="{{ option }}" {% if student.get('gender') == option %}selected{% endif %}>
+          {{ option }}
+        </option>
+      {% endfor %}
+    </select>
+    <div id="gender-error" class="invalid-feedback">
+      {{ errors.get('gender', 'Please select a gender option.') }}
+    </div>
+  </div>
+
+  <!-- Date of Birth -->
+  <div class="col-12 col-md-4">
+    <label for="date_of_birth" class="form-label fw-medium">
+      Date of Birth <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <input
+      type="date"
+      id="date_of_birth"
+      name="date_of_birth"
+      class="form-control {{ 'is-invalid' if errors.get('date_of_birth') else '' }}"
+      value="{{ student.get('date_of_birth', '') }}"
+      max="{{ today_iso }}"
+      required
+      autocomplete="bday"
+      {% if errors.get('date_of_birth') %}aria-invalid="true" aria-describedby="date_of_birth-error"{% endif %}
+      data-error="date_of_birth-error"
+    >
+    <div id="date_of_birth-error" class="invalid-feedback">
+      {{ errors.get('date_of_birth', 'Please select a valid date of birth.') }}
+    </div>
+  </div>
+
+  <!-- Enrollment Date -->
+  <div class="col-12 col-md-4">
+    <label for="enrollment_date" class="form-label fw-medium">
+      Enrollment Date <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <input
+      type="date"
+      id="enrollment_date"
+      name="enrollment_date"
+      class="form-control {{ 'is-invalid' if errors.get('enrollment_date') else '' }}"
+      value="{{ student.get('enrollment_date', '') }}"
+      max="{{ today_iso }}"
+      required
+      {% if errors.get('enrollment_date') %}aria-invalid="true" aria-describedby="enrollment_date-error"{% endif %}
+      data-error="enrollment_date-error"
+    >
+    <div id="enrollment_date-error" class="invalid-feedback">
+      {{ errors.get('enrollment_date', 'Please select a valid enrollment date.') }}
+    </div>
+  </div>
+
+  <div class="col-12">
+    <hr class="my-2 text-muted opacity-25">
+    <h3 class="h6 fw-semibold text-secondary mb-0 mt-2">Academic Details</h3>
+  </div>
+
+  <!-- Department -->
+  <div class="col-12 col-md-5">
+    <label for="department" class="form-label fw-medium">
+      Department <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <input
+      type="text"
+      id="department"
+      name="department"
+      list="department-options"
+      class="form-control {{ 'is-invalid' if errors.get('department') else '' }}"
+      value="{{ student.get('department', '') }}"
+      maxlength="80"
+      required
+      {% if errors.get('department') %}aria-invalid="true" aria-describedby="department-error"{% endif %}
+      data-error="department-error"
+      placeholder="Select or type department"
+    >
+    <datalist id="department-options">
+      {% for dept in departments %}
+        <option value="{{ dept }}"></option>
+      {% endfor %}
+    </datalist>
+    <div id="department-error" class="invalid-feedback">
+      {{ errors.get('department', 'Department is required.') }}
+    </div>
+  </div>
+
+  <!-- Course -->
+  <div class="col-12 col-md-5">
+    <label for="course" class="form-label fw-medium">
+      Course <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <input
+      type="text"
+      id="course"
+      name="course"
+      list="course-options"
+      class="form-control {{ 'is-invalid' if errors.get('course') else '' }}"
+      value="{{ student.get('course', '') }}"
+      maxlength="80"
+      required
+      {% if errors.get('course') %}aria-invalid="true" aria-describedby="course-error"{% endif %}
+      data-error="course-error"
+      placeholder="Select or type course"
+    >
+    <datalist id="course-options">
+      {% for c in all_courses %}
+        <option value="{{ c }}"></option>
+      {% endfor %}
+    </datalist>
+    <div id="course-error" class="invalid-feedback">
+      {{ errors.get('course', 'Course is required.') }}
+    </div>
+  </div>
+
+  <!-- Year of Study -->
+  <div class="col-12 col-md-2">
+    <label for="year_of_study" class="form-label fw-medium">
+      Year <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <select
+      id="year_of_study"
+      name="year_of_study"
+      class="form-select {{ 'is-invalid' if errors.get('year_of_study') else '' }}"
+      required
+      {% if errors.get('year_of_study') %}aria-invalid="true" aria-describedby="year_of_study-error"{% endif %}
+      data-error="year_of_study-error"
+    >
+      <option value="">Year</option>
+      {% for year in years %}
+        <option value="{{ year }}" {% if student.get('year_of_study')|string == year|string %}selected{% endif %}>
+          Year {{ year }}
+        </option>
+      {% endfor %}
+    </select>
+    <div id="year_of_study-error" class="invalid-feedback">
+      {{ errors.get('year_of_study', 'Select year 1–6.') }}
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div class="col-12 col-md-4">
+    <fieldset>
+      <legend class="form-label fw-medium fs-6 mb-2">
+        Enrollment Status <span class="text-danger" aria-hidden="true">*</span>
+      </legend>
+      <div class="d-flex gap-3 pt-1">
+        {% for opt in statuses %}
+          <div class="form-check">
+            <input
+              class="form-check-input {{ 'is-invalid' if errors.get('status') else '' }}"
+              type="radio"
+              name="status"
+              id="status-{{ opt|lower }}"
+              value="{{ opt }}"
+              {% if student.get('status', 'Active') == opt %}checked{% endif %}
+              required
+            >
+            <label class="form-check-label" for="status-{{ opt|lower }}">
+              {{ opt }}
+            </label>
+          </div>
+        {% endfor %}
+      </div>
+      {% if errors.get('status') %}
+        <div class="text-danger small mt-1">{{ errors.get('status') }}</div>
+      {% endif %}
+    </fieldset>
+  </div>
+
+  <!-- Address -->
+  <div class="col-12 col-md-8">
+    <label for="address" class="form-label fw-medium">
+      Address <span class="text-danger" aria-hidden="true">*</span>
+    </label>
+    <textarea
+      id="address"
+      name="address"
+      rows="3"
+      class="form-control {{ 'is-invalid' if errors.get('address') else '' }}"
+      minlength="5"
+      maxlength="250"
+      required
+      autocomplete="street-address"
+      {% if errors.get('address') %}aria-invalid="true" aria-describedby="address-error"{% endif %}
+      data-error="address-error"
+      placeholder="Street, city, state, postal code"
+    >{{ student.get('address', '') }}</textarea>
+    <div id="address-error" class="invalid-feedback">
+      {{ errors.get('address', 'Address must be between 5 and 250 characters.') }}
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="courses-by-dept-data">{{ courses_by_department | tojson }}</script>
